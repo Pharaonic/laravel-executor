@@ -18,10 +18,14 @@ php artisan up
 Fill a new column once, in chunks, and clear it again on rollback.
 
 ```php title="executors/2026_02_01_090000_fill_product_slugs.php"
+<?php
+
+declare(strict_types=1);
+
 use App\Models\Product;
 use Illuminate\Support\Str;
-use Pharaonic\Laravel\Executor\Classes\Executor;
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Executor;
 
 return new class () extends Executor {
     public $type = ExecutorType::ONCE;
@@ -47,8 +51,12 @@ return new class () extends Executor {
 Rebuild the caches on every deploy, on every server.
 
 ```php title="executors/2026_02_01_090100_rebuild_caches.php"
-use Pharaonic\Laravel\Executor\Classes\Executor;
+<?php
+
+declare(strict_types=1);
+
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Executor;
 
 return new class () extends Executor {
     public $type = ExecutorType::ALWAYS;
@@ -81,9 +89,13 @@ Queue a recalculation once, from whichever server deploys first. The workers pic
 - ===Executor
 
   ```php title="executors/2026_02_01_090200_recalculate_ratings.php"
+  <?php
+
+  declare(strict_types=1);
+
   use App\Jobs\RecalculateRatings;
-  use Pharaonic\Laravel\Executor\Classes\Executor;
   use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+  use Pharaonic\Laravel\Executor\Executor;
 
   return new class () extends Executor {
       public $type = ExecutorType::ONCE;
@@ -107,6 +119,10 @@ Queue a recalculation once, from whichever server deploys first. The workers pic
 - ===Job
 
   ```php title="app/Jobs/RecalculateRatings.php"
+  <?php
+
+  declare(strict_types=1);
+
   namespace App\Jobs;
 
   use App\Models\Product;
@@ -135,8 +151,12 @@ Queue a recalculation once, from whichever server deploys first. The workers pic
 Link the public storage folder once on each web server, because every server has its own disk.
 
 ```php title="executors/2026_02_01_090300_link_storage.php"
-use Pharaonic\Laravel\Executor\Classes\Executor;
+<?php
+
+declare(strict_types=1);
+
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Executor;
 
 return new class () extends Executor {
     public $type = ExecutorType::ONCE;

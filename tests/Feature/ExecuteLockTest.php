@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
-use Pharaonic\Laravel\Executor\Classes\ExecutorLock;
 use Pharaonic\Laravel\Executor\Models\Executor;
+use Pharaonic\Laravel\Executor\Support\ExecutorLock;
 use Pharaonic\Laravel\Executor\Tests\Fixtures\Recorder;
 
 function holdTheLock(DateTimeInterface $until): void
@@ -107,7 +107,7 @@ it('lets the errors of an executor through and releases the lock', function () {
     File::put(base_path('executors/failing.php'), <<<'PHP'
 <?php
 
-use Pharaonic\Laravel\Executor\Classes\Executor;
+use Pharaonic\Laravel\Executor\Executor;
 
 return new class () extends Executor {
     public function up(): void
@@ -134,3 +134,19 @@ it('runs rollback and fresh under the lock', function (string $command) {
 
     expect(Executor::query()->count())->toBe(1);
 })->with(['execute:rollback', 'execute:fresh']);
+
+it('stops at once when the table has no server column yet', function () {
+    (include __DIR__.'/../../database/migrations/2026_11_02_000001_add_server_to_executors_table.php')->down();
+    config(['pharaonic.executor.lock.seconds' => 600]);
+
+    $this->writeExecutor('always');
+
+    $started = microtime(true);
+
+    $this->artisan('execute')
+        ->expectsOutputToContain("Couldn't take the executor lock: The executors table has no server column; run php artisan migrate.")
+        ->assertExitCode(1);
+
+    expect(microtime(true) - $started)->toBeLessThan(5)
+        ->and(Recorder::$calls)->toBe([]);
+});
