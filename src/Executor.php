@@ -1,6 +1,8 @@
 <?php
 
-namespace Pharaonic\Laravel\Executor\Classes;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Executor;
 
 use Illuminate\Console\Concerns\InteractsWithIO;
 use Illuminate\Console\OutputStyle;

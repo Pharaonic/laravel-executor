@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Executor\Console;
 
 use Illuminate\Console\Command;
-use Pharaonic\Laravel\Executor\Console\Concerns\RunsWithLock;
+use Pharaonic\Laravel\Executor\Concerns\CanRunWithLock;
 use Pharaonic\Laravel\Executor\Facades\Executor as ExecutorFacade;
 
 class ExecuteCommand extends Command
 {
-    use RunsWithLock;
+    use CanRunWithLock;
 
     /**
      * The name and signature of the console command.

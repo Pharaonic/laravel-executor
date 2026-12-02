@@ -1,14 +1,16 @@
 <?php
 
-namespace Pharaonic\Laravel\Executor\Console\Concerns;
+declare(strict_types=1);
 
-use Pharaonic\Laravel\Executor\Classes\ExecutorLock;
+namespace Pharaonic\Laravel\Executor\Concerns;
+
+use Pharaonic\Laravel\Executor\Support\ExecutorLock;
 use Throwable;
 
 /**
  * @internal
  */
-trait RunsWithLock
+trait CanRunWithLock
 {
     /**
      * Run the callback while holding the executor lock, so servers deploying

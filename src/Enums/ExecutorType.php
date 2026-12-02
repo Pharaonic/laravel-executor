@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Executor\Enums;
 
 use Pharaonic\SmartEnum\SmartEnum;

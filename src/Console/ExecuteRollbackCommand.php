@@ -1,15 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Executor\Console;
 
 use Illuminate\Console\Command;
-use Pharaonic\Laravel\Executor\Console\Concerns\RunsWithLock;
+use Pharaonic\Laravel\Executor\Concerns\CanRunWithLock;
+use Pharaonic\Laravel\Executor\Events\ExecutorRolledBack;
 use Pharaonic\Laravel\Executor\Facades\Executor as ExecutorFacade;
 use Pharaonic\Laravel\Executor\Models\Executor;
+use Pharaonic\Laravel\Executor\Services\ExecutorEvents;
 
 class ExecuteRollbackCommand extends Command
 {
-    use RunsWithLock;
+    use CanRunWithLock;
 
     /**
      * The name and signature of the console command.
@@ -69,7 +73,12 @@ class ExecuteRollbackCommand extends Command
             }
         }
 
-        Executor::query()->whereKey($records->whereIn('batch', $batches)->pluck('id')->all())->delete();
+        $deleted = $records->whereIn('batch', $batches);
+        ExecutorFacade::getModel()::query()->whereKey($deleted->pluck('id')->all())->delete();
+
+        foreach ($deleted as $record) {
+            ExecutorEvents::instance()->dispatch($record->getConnection(), new ExecutorRolledBack($record->name, $record));
+        }
 
         $this->info('Executors has been rollback successfully.');
     }

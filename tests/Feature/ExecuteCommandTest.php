@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Pharaonic\Laravel\Executor\Classes\ExecutorPool;
+use Pharaonic\Laravel\Executor\ExecutorPool;
 use Pharaonic\Laravel\Executor\Facades\Executor as ExecutorFacade;
 use Pharaonic\Laravel\Executor\Models\Executor;
 use Pharaonic\Laravel\Executor\Tests\Fixtures\Recorder;

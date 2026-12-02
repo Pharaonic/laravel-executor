@@ -1,9 +1,15 @@
 <?php
 
-namespace Pharaonic\Laravel\Executor\Classes;
+declare(strict_types=1);
 
+namespace Pharaonic\Laravel\Executor;
+
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 use Pharaonic\Laravel\Executor\Models\Executor;
+use Pharaonic\Laravel\Executor\Services\ExecutorEvents;
+use Pharaonic\Laravel\Executor\Support\ExecutorItem;
 
 /**
  * @phpstan-import-type ExecutorInfo from ExecutorItem
@@ -47,7 +53,7 @@ class ExecutorManager
     {
         // Read from the write connection, so a replica that lags behind
         // never hides a record another server has just written.
-        $query = Executor::query();
+        $query = $this->newQuery();
         $query->useWritePdo();
         $records = [];
 
@@ -81,11 +87,44 @@ class ExecutorManager
      */
     public function getNextBatchNumber()
     {
-        $query = Executor::query();
+        $query = $this->newQuery();
         $query->useWritePdo();
         $batch = $query->max('batch');
 
         return (is_numeric($batch) ? (int) $batch : 0) + 1;
+    }
+
+    /**
+     * Get the model class of the executor records, from `pharaonic.executor.model`.
+     *
+     * @return class-string<Executor>
+     *
+     * @throws InvalidArgumentException When the configured class is not the package model or a subclass of it.
+     */
+    public function getModel(): string
+    {
+        $model = config('pharaonic.executor.model') ?? Executor::class;
+
+        if (! is_string($model) || ! is_a($model, Executor::class, true)) {
+            throw new InvalidArgumentException('The executor model must be '.Executor::class.' or a subclass of it.');
+        }
+
+        return $model;
+    }
+
+    /**
+     * Run the callback without dispatching the package events for the
+     * changes it makes, and return its result. Scopes nest, and the previous
+     * state comes back even when the callback throws.
+     *
+     * @template TResult
+     *
+     * @param  callable(): TResult  $callback
+     * @return TResult
+     */
+    public function withoutEvents(callable $callback): mixed
+    {
+        return ExecutorEvents::instance()->without($callback);
     }
 
     /**
@@ -108,6 +147,14 @@ class ExecutorManager
     public function isServer(string $server)
     {
         return $server === $this->getServer() || in_array($server, $this->getIPs(), true);
+    }
+
+    /**
+     * Start a query on the configured executor model.
+     */
+    protected function newQuery(): Builder
+    {
+        return $this->getModel()::query();
     }
 
     /**

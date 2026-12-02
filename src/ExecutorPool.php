@@ -1,11 +1,14 @@
 <?php
 
-namespace Pharaonic\Laravel\Executor\Classes;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Executor;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use LogicException;
 use Pharaonic\Laravel\Executor\Models\Executor as Model;
+use Pharaonic\Laravel\Executor\Support\ExecutorItem;
 
 /**
  * @phpstan-import-type ExecutorInfo from ExecutorItem
