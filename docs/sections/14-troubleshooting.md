@@ -6,19 +6,23 @@ Every `ONCE` executor has already run and there's no `ALWAYS` executor. Check th
 
 ### "Undefined constant ExecutorType::Once"
 
-The executor uses a 1.x case name. Rename `ExecutorType::Always` to `ExecutorType::ALWAYS` and `ExecutorType::Once` to `ExecutorType::ONCE`, as described in [Upgrading](#upgrading).
+The executor uses a 1.x case name. Rename `ExecutorType::Always` to `ExecutorType::ALWAYS` and `ExecutorType::Once` to `ExecutorType::ONCE`, as described in the [Upgrade Guide](#upgrade-guide).
 
-### "Class Pharaonic\Laravel\Executor\Executor not found"
+### "Class … contains 2 abstract methods" or "Class Pharaonic\Laravel\Executor\Executor not found"
 
-The executor still extends the 1.x class. Use `Pharaonic\Laravel\Executor\Classes\Executor`, rename `handle()` to `up()`, and add a `down()` method, as described in [Upgrading](#upgrading).
+The executor is still a 1.x file: it has `handle()` instead of `up()` and `down()`, or the package is older than 10.2.0, where the base class is `Pharaonic\Laravel\Executor\Classes\Executor`. Rename `handle()` to `up()` and add a `down()` method, as described in the [Upgrade Guide](#upgrade-guide).
 
 ### "Column not found: name" after upgrading from 1.x
 
-The executors table still has the 1.x shape, and `php artisan migrate` doesn't change it. Recreate the table and copy its records, as described in [Upgrading](#upgrading).
+The executors table still has the 1.x shape. Update to 10.2.0 or later and run `php artisan migrate`, which converts it and keeps its records, as described in the [Upgrade Guide](#upgrade-guide).
+
+### "Couldn't take the executor lock: The executors table has no server column; run php artisan migrate."
+
+The `server` column the lock needs is missing. Run `php artisan migrate`.
 
 ### "Another server has been running the executors for more than 600 seconds."
 
-Another `php artisan execute`, `execute:rollback` or `execute:fresh` holds the lock: a deploy is still running, or a run stopped before releasing it and the lock hasn't expired yet. Wait for the other deploy, or raise `EXECUTOR_LOCK_SECONDS` when your executors take longer than 600 seconds.
+Another `php artisan execute`, `execute:rollback` or `execute:fresh` holds the lock: a deploy is still running, or a run stopped before releasing it and the lock hasn't expired yet. Wait for the other deploy, or raise `EXECUTOR_LOCK_SECONDS` when your executors take longer than 600 seconds. A run longer than `EXECUTOR_LOCK_SECONDS` loses the lock to the next server, so keep it above your slowest run.
 
 ### "Couldn't take the executor lock: …"
 
