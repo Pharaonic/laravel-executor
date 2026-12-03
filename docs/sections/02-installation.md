@@ -23,6 +23,8 @@ The package loads its migration automatically, so the `executors` table is creat
 php artisan migrate
 ```
 
+An application upgrading from 1.x runs the same command: it converts the 1.x table (see the [Upgrade Guide](#upgrade-guide)).
+
 To change the migration before it runs, publish it into `database/migrations`:
 
 ```bash title="Terminal" no-line-numbers

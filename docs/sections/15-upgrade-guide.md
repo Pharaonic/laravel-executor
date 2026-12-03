@@ -1,0 +1,168 @@
+## Upgrade Guide
+
+Every release of this line is listed in the [changelog](https://github.com/Pharaonic/laravel-executor/blob/13.x/CHANGELOG.md). Upgrade one step at a time: from 1.x or 12.x to 13.x, then within 13.x.
+
+### From 13.1 to 13.2
+
+Update the package and run the migrations:
+
+```bash title="Terminal" no-line-numbers
+composer update pharaonic/laravel-executor
+php artisan migrate
+```
+
+No schema change is needed on a 13.x table; `migrate` only matters for an application that still has a 1.x table (see below).
+
+- **New class names.** The executor base class, the manager and the pool moved out of `Classes`: use `Pharaonic\Laravel\Executor\Executor`, `ExecutorManager` and `ExecutorPool`. The `Classes\...` names still work as deprecated aliases, so existing executor files keep running. New files from `make:executor` use the new name and declare `strict_types`.
+- **Events.** `execute`, `execute:rollback` and `execute:fresh` now dispatch [events](#events) after their changes are committed. Nothing listens to them unless you add listeners; turn them off with `EXECUTOR_EVENTS=false`.
+- **One manager.** Injecting `Pharaonic\Laravel\Executor\ExecutorManager` now gives the same instance as the facade and the new `executor()` helper. Before, it built a second manager whose added paths the commands never read.
+- **Model.** `pharaonic.executor.model` names the record model; it defaults to the package model.
+- **Lock.** On SQLite, a table without the `server` column now stops the command at once with `Couldn't take the executor lock: The executors table has no server column; run php artisan migrate.` instead of waiting for `lock.seconds`.
+
+### From 13.0 to 13.1
+
+13.1.0 changed how records and the lock work. Run `php artisan migrate` after updating: it adds the `server` column.
+
+- An executor with `$servers` keeps one record per server: a `ONCE` executor runs once on each listed server, not once for the group. Records written before 13.1 count as run on every server, so no `ONCE` executor runs again. Leave `$servers` empty for work one server does for all of them.
+- `execute:rollback` only rolls back what this server sees, and never runs `down()` for an executor limited to other servers.
+- The lock is a row of the executors table instead of a cache lock. `pharaonic.executor.lock.store` (`EXECUTOR_LOCK_STORE`) is ignored; remove it from your configuration. `lock.seconds` works as before.
+- `execute:fresh` deletes the records instead of truncating the table.
+- 13.1.0 removed the migration that converted a 1.x table. 13.2.0 brings it back, so `php artisan migrate` converts a 1.x table again.
+
+### From 12.x to 13.x
+
+Upgrade Laravel to 13, require this line, and run the migrations:
+
+```bash title="Terminal" no-line-numbers
+composer require pharaonic/laravel-executor:^13.2
+php artisan migrate
+```
+
+Coming from 12.3, the API and behavior are the same, apart from the case names below. Coming from 12.2, also read [From 13.1 to 13.2](#upgrade-guide). Coming from 12.1, `migrate` adds the `server` column; read [From 13.0 to 13.1](#upgrade-guide) as well.
+
+- **Case names.** This line has only `ExecutorType::ALWAYS` and `ExecutorType::ONCE`. `ExecutorType::Always` and `ExecutorType::Once` (the 12.0.x names, deprecated constants on 12.3) stop an executor with `Undefined constant`, so rename them in every executor file. `ExecutorType::ALWAYS->name` returns `ALWAYS`. Compare the case itself (`$type === ExecutorType::ONCE`), call `isOnce()`, or use `label()`, which returns `Always` or `Once`.
+- **From 12.0.x.** An executor with `$servers` runs only on those servers, including on its first run. Invalid executor declarations throw `InvalidArgumentException`, and duplicate executor names throw `LogicException`, instead of `Exception`. `make:executor` creates executors; `execute:make` and `make:execute` still work and print a deprecation notice.
+
+### From 1.x to 13.x
+
+On Laravel 13, this line replaces 1.x. Executors become classes with `up()` and `down()`, and the executors table has a new shape. Plan the upgrade as a deploy of its own: update the package, migrate, then update every executor file.
+
+#### 1. Update the Package
+
+Composer doesn't move from 1.x to this line on its own, so require it explicitly:
+
+```bash title="Terminal" no-line-numbers
+composer require pharaonic/laravel-executor:^13.2
+```
+
+#### 2. Migrate the Table
+
+```bash title="Terminal" no-line-numbers
+php artisan migrate
+```
+
+The `2026_10_25_000001_upgrade_executors_table_from_1x` migration converts the 1.x table and keeps every record, so executors that already ran don't run again. It does nothing on a table created by 10.x, 11.x, 12.x or 13.x.
+
+| 1.x column | Now |
+| --- | --- |
+| `executor` | `name` |
+| `tag` (text) | `tags` (JSON array: `cache` becomes `["cache"]`) |
+| | `servers` (new, empty) |
+| | `server` (new, `null`: the record counts for every server) |
+
+:::info Upgraded to 13.1.0 First?
+13.1.0 shipped without the conversion, so its `migrate` failed on a 1.x table. Update to 13.2 or later and run `php artisan migrate` again: the conversion runs first, then the `server` column is added. If you already recreated the table by hand, the conversion does nothing.
+:::
+
+#### 3. Update Every Executor File
+
+| 1.x | Now |
+| --- | --- |
+| `use Pharaonic\Laravel\Executor\Executor;` | Unchanged (13.0 and 13.1 used `Classes\Executor`, still accepted) |
+| `public function handle(): void` | `public function up(): void`, plus a `down()` method |
+| `public $tag = 'cache';` | `public $tags = ['cache'];` |
+| `ExecutorType::Always` / `ExecutorType::Once` | `ExecutorType::ALWAYS` / `ExecutorType::ONCE` |
+
+- ===1.x
+
+  ```php title="executors/2024_07_22_100000_clear_cache.php"
+  <?php
+
+  use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+  use Pharaonic\Laravel\Executor\Executor;
+
+  return new class extends Executor
+  {
+      public $type = ExecutorType::Once;
+
+      public $tag = 'cache';
+
+      public function handle(): void
+      {
+          $this->command('cache:clear');
+      }
+  };
+  ```
+
+- ===Now
+
+  ```php title="executors/2024_07_22_100000_clear_cache.php"
+  <?php
+
+  declare(strict_types=1);
+
+  use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+  use Pharaonic\Laravel\Executor\Executor;
+
+  return new class () extends Executor {
+      public $type = ExecutorType::ONCE;
+
+      public $tags = ['cache'];
+
+      public function up(): void
+      {
+          $this->command('cache:clear');
+      }
+
+      public function down(): void
+      {
+          //
+      }
+  };
+  ```
+
+Keep each file name: it is the executor's name, and the migrated records point at it.
+
+:::danger Old Executors Stop the Command
+`php artisan execute` reads every executor file. A file that still uses `handle()` without `up()` and `down()`, or uses `ExecutorType::Once`, stops the whole command with an error, so update all of them before you deploy.
+:::
+
+#### 4. Update Code That Uses the Package
+
+| 1.x | Now |
+| --- | --- |
+| `Pharaonic\Laravel\Executor\Facades\ExecutorPool::addPath($path)` | `Pharaonic\Laravel\Executor\Facades\Executor::getPool()->addPath($path)` |
+| `ExecutorPool::getPaths()` | `Executor::getPool()->getPaths()` |
+| `php artisan execute:make` | `php artisan make:executor` (the old name still works and prints a deprecation notice) |
+| `--tag=migrations` | `--tag=executor-migrations` |
+
+`ExecutorType::ALWAYS->name` returns `ALWAYS`. Compare the case itself (`$type === ExecutorType::ONCE`), call `isOnce()`, or use `label()`, which returns `Always` or `Once`.
+
+#### What's New Since 1.x
+
+- [Rolling back](#rolling-back) batches with `down()`.
+- [Server targeting](#writing-executors) with `$servers`, and several tags per executor.
+- A [lock](#running-executors) so servers deploying at the same time don't run a `ONCE` executor twice.
+- [Events](#events) and a [configuration file](#configuration) for the connection, model, table, events and lock.
+
+### Deprecated Names
+
+They keep working on every 13.x release.
+
+| Deprecated | Use |
+| --- | --- |
+| `Pharaonic\Laravel\Executor\Classes\Executor` | `Pharaonic\Laravel\Executor\Executor` |
+| `Pharaonic\Laravel\Executor\Classes\ExecutorManager` | `Pharaonic\Laravel\Executor\ExecutorManager` |
+| `Pharaonic\Laravel\Executor\Classes\ExecutorPool` | `Pharaonic\Laravel\Executor\ExecutorPool` |
+| `php artisan execute:make`, `php artisan make:execute` | `php artisan make:executor` |
+| `config` and `migrations` publish tags | `executor-config` and `executor-migrations` |

@@ -1,10 +1,15 @@
 <?php
 
-namespace Pharaonic\Laravel\Executor\Classes;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Executor\Support;
 
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Events\ExecutorExecuted;
+use Pharaonic\Laravel\Executor\Executor;
 use Pharaonic\Laravel\Executor\Facades\Executor as ExecutorFacade;
 use Pharaonic\Laravel\Executor\Models\Executor as Model;
+use Pharaonic\Laravel\Executor\Services\ExecutorEvents;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
@@ -52,7 +57,7 @@ class ExecutorItem
      *
      * @return ExecutorInfo
      */
-    public function info()
+    public function info(): array
     {
         return [
             'name' => $this->name,
@@ -67,10 +72,8 @@ class ExecutorItem
 
     /**
      * Determine if the executor is executable.
-     *
-     * @return bool
      */
-    public function isExecutable()
+    public function isExecutable(): bool
     {
         if (! $this->runsHere()) {
             return false;
@@ -93,10 +96,8 @@ class ExecutorItem
      * Get the server this executor keeps its record for: the first of its
      * servers that names this server or one of its addresses, or null when
      * it runs on every server.
-     *
-     * @return string|null
      */
-    public function server()
+    public function server(): ?string
     {
         foreach ($this->executor->servers as $server) {
             if (is_string($server) && ExecutorFacade::isServer($server)) {
@@ -109,25 +110,23 @@ class ExecutorItem
 
     /**
      * Determine if the executor runs on this server.
-     *
-     * @return bool
      */
-    public function runsHere()
+    public function runsHere(): bool
     {
         return empty($this->executor->servers) || $this->server() !== null;
     }
 
     /**
-     * Run the executor.
-     *
-     * @return void
+     * Run the executor, save its record, then dispatch ExecutorExecuted.
      */
-    public function run(int $nextBatch)
+    public function run(int $nextBatch): void
     {
         $this->executor->up();
 
         if (! $this->model) {
-            $this->model = new Model([
+            $model = ExecutorFacade::getModel();
+
+            $this->model = new $model([
                 'type' => $this->executor->type,
                 'name' => $this->name,
                 'server' => $this->server(),
@@ -141,14 +140,14 @@ class ExecutorItem
         } else {
             $this->model->execute();
         }
+
+        ExecutorEvents::instance()->dispatch($this->model->getConnection(), new ExecutorExecuted($this->name, $this->model));
     }
 
     /**
      * Rollback the executor.
-     *
-     * @return void
      */
-    public function rollback()
+    public function rollback(): void
     {
         $this->executor->down();
     }
