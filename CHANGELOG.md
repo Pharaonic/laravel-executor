@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 - Laravel Boost resources: a guideline and the `executor-development` skill. Boost 1 on Laravel 10 installs the guideline.
 - The `2026_10_25_000001_upgrade_executors_table_from_1x` migration is back, so `php artisan migrate` converts a 1.x executors table again and keeps its records. It does nothing on a table created by 10.x. An application whose `migrate` failed on 10.1.0 runs it again after updating.
 - CI runs the test suite on MySQL 8.4 and PostgreSQL 16, including a test that runs `execute` in three processes at once.
+- A test runs `php artisan boost:install` with `laravel/boost` (a development dependency) and checks that it installs the guideline.
 
 ### Changed
 
@@ -33,7 +34,7 @@ The old names are aliases of the new ones and keep working on every 10.x release
 ### Fixed
 
 - Injecting `ExecutorManager` gives the same instance as the facade. Before, it built a second manager, so paths added to it were never read by the commands.
-- The documentation: the upgrade guide (now last) covers 1.x, 10.0 to 10.1 and 10.1 to 10.2; the lock-timeout limit and the missing confirmation of `execute:rollback` and `execute:fresh` are documented; the API reference lists the manager, the helper, the events and the deprecated names; full-file examples start with `<?php`.
+- The documentation: the upgrade guide (now last) covers 1.x, 10.0 to 10.1 and 10.1 to 10.2; the lock-timeout limit and the missing confirmation of `execute:rollback` and `execute:fresh` are documented; the API reference lists the manager, the helper, the events and the deprecated names; full-file examples start with `<?php`; the package page names `php artisan boost:install`.
 - `MAINTAINING.md` calls `pharaonic.executor.lock.store` deprecated and ignored, as the 10.1.0 notes do.
 
 ### Compatibility
