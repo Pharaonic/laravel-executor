@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Executor\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Pharaonic\Laravel\Executor\Classes\ExecutorLock;
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Support\ExecutorLock;
 
 /**
  * @property int $id

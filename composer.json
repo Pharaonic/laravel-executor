@@ -34,20 +34,23 @@
     "require": {
         "php": ">=8.2 <8.5",
         "laravel/framework": "^11.0",
-        "pharaonic/php-dot-array": "~8.2.1 || ~8.3.1 || ~8.4.2",
-        "pharaonic/php-smart-enum": "~8.2.0 || ~8.3.0 || ~8.4.0"
+        "pharaonic/php-dot-array": "~8.2.2 || ~8.3.2 || ~8.4.3",
+        "pharaonic/php-smart-enum": "~8.2.1 || ~8.3.1 || ~8.4.1"
     },
     "require-dev": {
         "laravel/pint": "^1.20",
         "orchestra/testbench": "^9.0",
         "pestphp/pest": "^3.8",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.1.1",
         "phpunit/phpunit": "^11.5.50"
     },
     "autoload": {
         "psr-4": {
             "Pharaonic\\Laravel\\Executor\\": "src/"
-        }
+        },
+        "files": [
+            "src/helpers.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
