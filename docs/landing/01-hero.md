@@ -9,6 +9,8 @@ badges:
     color: purple
   - label: "{package.downloadsShort}+ downloads"
     color: blue
+  - label: AI Ready · Laravel Boost
+    color: violet
 eyebrow: "{package.name}"
 title: Ship the code,
 highlight: then run the tasks
@@ -27,4 +29,4 @@ labels:
   copied: Copied!
 ---
 
-Laravel Executor turns the steps you run after every deploy into versioned files. Write an executor once, run `php artisan execute` in your deploy script, and every server runs exactly the tasks it still needs, recorded in batches you can roll back.
+Laravel Executor turns the steps you run after every deploy into versioned files. Write an executor once, run `php artisan execute` in your deploy script, and every server runs exactly the tasks it still needs, recorded in batches you can roll back. It's AI ready: run `php artisan boost:install` and Laravel Boost teaches your coding agent to write executors.
