@@ -13,8 +13,12 @@ The command creates a timestamped file in the `executors` folder of your project
 ### 2. Write the Task
 
 ```php title="executors/2026_01_15_120000_warm_caches.php"
-use Pharaonic\Laravel\Executor\Classes\Executor;
+<?php
+
+declare(strict_types=1);
+
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Executor;
 
 return new class () extends Executor {
     public $type = ExecutorType::ONCE;

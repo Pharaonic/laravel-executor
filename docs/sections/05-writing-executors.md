@@ -1,6 +1,6 @@
 ## Writing Executors
 
-An executor is a PHP file that returns an instance of an anonymous class extending `Pharaonic\Laravel\Executor\Classes\Executor`. Files that don't return an executor are skipped.
+An executor is a PHP file that returns an instance of an anonymous class extending `Pharaonic\Laravel\Executor\Executor`. Files that don't return an executor are skipped.
 
 ### Type
 

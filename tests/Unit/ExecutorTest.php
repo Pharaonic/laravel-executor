@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Pharaonic\Laravel\Executor\Classes\Executor;
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+use Pharaonic\Laravel\Executor\Executor;
 
 it('defaults the type to always', function () {
     $executor = new class extends Executor

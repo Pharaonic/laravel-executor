@@ -2,6 +2,49 @@
 
 All notable changes to this project are documented here.
 
+## 12.3.0 - Unreleased
+
+### Added
+
+- Events `ExecutorExecuted`, `ExecutorRolledBack` and `ExecutorsReset`, dispatched by `execute`, `execute:rollback` and `execute:fresh` after the outermost commit of each change, and never for a rolled-back change. They are on by default; turn them off with `pharaonic.executor.events` (`EXECUTOR_EVENTS`) or for one block with `Executor::withoutEvents()`.
+- `pharaonic.executor.model` names the executor record model, the package model or a subclass of it. It defaults to the package model.
+- The `executor()` helper returns the executor manager.
+- Laravel Boost resources: a guideline and the `executor-development` skill. On Laravel 12.41.1 and later, Boost 2 installs both and Boost 1 installs the guideline.
+- The `2026_10_25_000001_upgrade_executors_table_from_1x` migration is back, so `php artisan migrate` converts a 1.x executors table again and keeps its records. It does nothing on a table created by 10.x, 11.x or 12.x. An application whose `migrate` failed on 12.2.0 runs it again after updating.
+- `ExecutorType::Always` and `ExecutorType::Once`, the 12.0.x names that 12.1.0 removed, work again as deprecated constants of the upper-case cases, so executors written for 12.0.x run unchanged. `cases()`, case names and stored values are unchanged.
+- CI runs the test suite on MySQL 8.4 and PostgreSQL 16, including a test that runs `execute` in three processes at once.
+- A test runs `php artisan boost:install` with `laravel/boost` (a development dependency) and checks that it installs the guideline and the skill.
+
+### Changed
+
+- The executor base class, the manager and the pool moved out of `Classes`: `Pharaonic\Laravel\Executor\Executor`, `ExecutorManager` and `ExecutorPool`. The lock trait is `Pharaonic\Laravel\Executor\Concerns\CanRunWithLock`. `make:executor` writes the new base class.
+- Package files and generated executors declare `strict_types=1`.
+- On SQLite, a table without the `server` column stops `execute`, `execute:rollback` and `execute:fresh` at once with `Couldn't take the executor lock: The executors table has no server column; run php artisan migrate.` instead of waiting for `lock.seconds`.
+
+### Deprecated
+
+| Deprecated | Use |
+| --- | --- |
+| `Pharaonic\Laravel\Executor\Classes\Executor` | `Pharaonic\Laravel\Executor\Executor` |
+| `Pharaonic\Laravel\Executor\Classes\ExecutorManager` | `Pharaonic\Laravel\Executor\ExecutorManager` |
+| `Pharaonic\Laravel\Executor\Classes\ExecutorPool` | `Pharaonic\Laravel\Executor\ExecutorPool` |
+| `Pharaonic\Laravel\Executor\Console\Concerns\RunsWithLock` | `Pharaonic\Laravel\Executor\Concerns\CanRunWithLock` |
+
+The old names are aliases of the new ones and keep working on every 12.x release. `ExecutorType::Always` and `ExecutorType::Once` are deprecated too: use `ExecutorType::ALWAYS` and `ExecutorType::ONCE`.
+
+### Fixed
+
+- Injecting `ExecutorManager` gives the same instance as the facade. Before, it built a second manager, so paths added to it were never read by the commands.
+- The documentation: the upgrade guide (now last) covers 1.x, 12.0 to 12.1, 12.1 to 12.2 and 12.2 to 12.3; the lock-timeout limit and the missing confirmation of `execute:rollback` and `execute:fresh` are documented; the API reference lists the manager, the helper, the events and the deprecated names; full-file examples start with `<?php`.
+- `MAINTAINING.md` calls `pharaonic.executor.lock.store` deprecated and ignored, as the 12.2.0 notes do.
+
+### Compatibility
+
+- No breaking change: the 12.0 to 12.2 class names, the `pharaonic.executor.manager` container key, commands, publish tags and configuration keys keep working.
+- 12.2.0 changed behavior (per-server records, the database lock, `execute:rollback` limited to this server, `execute:fresh` deleting the records) and removed the 1.x conversion, which this release restores; 12.1.0 removed the 12.0.x case names, which this release restores as constants. The upgrade guide lists each step.
+- Requires the latest patch of `pharaonic/php-dot-array` (`~8.2.2 || ~8.3.2 || ~8.4.3 || ~8.5.3`) and `pharaonic/php-smart-enum` (`~8.2.1 || ~8.3.1 || ~8.4.1 || ~8.5.2`) per PHP minor.
+- Development: CI follows the Pharaonic template (staged jobs, quality gate, third-party actions pinned by SHA).
+
 ## 12.2.0 - 2026-11-02
 
 ### Added

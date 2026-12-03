@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Executor\Enums;
 
 use Pharaonic\SmartEnum\SmartEnum;
@@ -10,6 +12,20 @@ enum ExecutorType: int
 
     case ALWAYS = 1;
     case ONCE = 2;
+
+    /**
+     * The 12.0 name of ALWAYS, kept so executors written for 12.0.x keep working.
+     *
+     * @deprecated Use ExecutorType::ALWAYS.
+     */
+    public const Always = self::ALWAYS;
+
+    /**
+     * The 12.0 name of ONCE, kept so executors written for 12.0.x keep working.
+     *
+     * @deprecated Use ExecutorType::ONCE.
+     */
+    public const Once = self::ONCE;
 
     /**
      * Check if the executor will be executed always.
