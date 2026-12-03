@@ -5,8 +5,8 @@ subtitle: An executor that rebuilds the caches on every deploy, on the web serve
 file: executors/2026_01_15_120000_rebuild_caches.php
 language: php
 code: |
-  use Pharaonic\Laravel\Executor\Classes\Executor;
   use Pharaonic\Laravel\Executor\Enums\ExecutorType;
+  use Pharaonic\Laravel\Executor\Executor;
 
   return new class () extends Executor {
       public $type = ExecutorType::ALWAYS;

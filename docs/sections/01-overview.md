@@ -2,6 +2,7 @@
 - Laravel Package {color=blue}
 - {release.label} {color=green}
 - {package.license} License {color=purple}
+- AI Ready {color=violet}
 :::
 
 # Laravel Executor
@@ -22,10 +23,23 @@ Every run is recorded in a batch, and the latest batches can be rolled back.
 Group executors with tags and run only the groups you need.
 
 ### Server Targeting {icon="globe"}
-List the server IP addresses an executor belongs to: other servers skip it, and each listed server keeps its own record.
+List the server names or IP addresses an executor belongs to: other servers skip it, and each listed server keeps its own record.
 
 ### Status {icon="eye"}
 See every executor with its type, tags, servers, batch and whether it ran.
+
+### Cross-Server Lock {icon="lock"}
+Servers that deploy at the same time run the executors one after another.
+
+### Events {icon="bell"}
+Listen to `ExecutorExecuted`, `ExecutorRolledBack` and `ExecutorsReset` after each commit.
+
+### AI Ready {icon="bot"}
+Laravel Boost guidelines teach your coding agent to write executors.
+:::
+
+:::success AI Ready
+Laravel Executor ships a Laravel Boost guideline and the `executor-development` skill. See [AI Ready](#ai-ready).
 :::
 
 :::info Quick Tip
