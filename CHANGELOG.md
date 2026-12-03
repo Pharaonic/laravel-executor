@@ -13,6 +13,7 @@ All notable changes to this project are documented here.
 - The `2026_10_25_000001_upgrade_executors_table_from_1x` migration is back, so `php artisan migrate` converts a 1.x executors table again and keeps its records. It does nothing on a table created by 10.x or 11.x. An application whose `migrate` failed on 11.2.0 runs it again after updating.
 - `ExecutorType::Always` and `ExecutorType::Once`, the 11.0.x names that 11.1.0 removed, work again as deprecated constants of the upper-case cases, so executors written for 11.0.x run unchanged. `cases()`, case names and stored values are unchanged.
 - CI runs the test suite on MySQL 8.4 and PostgreSQL 16, including a test that runs `execute` in three processes at once.
+- A test runs `php artisan boost:install` with `laravel/boost` (a development dependency) and checks that it installs the guideline and the skill.
 
 ### Changed
 

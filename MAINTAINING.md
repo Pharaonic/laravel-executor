@@ -36,7 +36,7 @@ Configuration keys (`pharaonic.executor.*`), publish tags, and registered Blade,
 - `2024_07_07_000001_create_executors_table.php` creates the table and `2026_11_02_000001_add_server_to_executors_table.php` adds the `server` column; it does nothing on a table that already has it. Later schema changes go in new migrations, never in released ones, because applications don't run a migration again. 1.x created the create migration's file with another schema (`executor`, `tag`). `2026_10_25_000001_upgrade_executors_table_from_1x.php` converts that table and does nothing on any other; 11.2.0 shipped without it and 11.3.0 restored it, so its name and position before the `server` migration never change.
 - `tests/Compatibility` pins the names kept from 1.x, 11.x, and 12.x, and the 11.2 class names.
 - `tests/Feature/ConcurrencyTest.php` runs `execute` in three processes against one table; CI runs the whole suite on SQLite, MySQL 8.4, and PostgreSQL 16 (`EXECUTOR_DB`, see `tests/TestCase.php`).
-- Laravel Boost resources live in `resources/boost` (guideline and the `executor-development` skill). On Laravel 11.45.3+, Boost 2 installs the guideline and the skill, Boost 1 the guideline only.
+- Laravel Boost resources live in `resources/boost` (guideline and the `executor-development` skill). On Laravel 11.45.3+, Boost 2 installs the guideline and the skill, Boost 1 the guideline only. `tests/Feature/BoostDiscoveryTest.php` runs `boost:install` on the highest dependencies; `laravel/boost` is required as `^1.0 || ^2.0` so the lowest Laravel stays testable, and the lowest dependencies, whose Boost predates package discovery (1.3.0), skip it.
 
 ## Branch notes
 
