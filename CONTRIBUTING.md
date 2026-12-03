@@ -4,7 +4,7 @@ Thanks for contributing to this Pharaonic package.
 
 ## Branches
 
-Each supported Laravel major has its own line: `10.x`, `11.x`, and so on up to the newest Laravel release. All lines carry the same package code; only their PHP range and Laravel constraints differ. A line only uses syntax and APIs available on the lowest PHP and Laravel version it supports. `develop` follows the newest line.
+Each supported Laravel major has its own line, from the package's documented minimum through its newest supported major. See `MAINTAINING.md` for the actual lines; this package starts at Laravel 10. All lines carry the same package code, with documented compatibility/tooling differences. A line only uses syntax and APIs available on its lowest supported PHP and Laravel. `develop` follows the newest line.
 
 ```text
 10.x → Laravel 10
