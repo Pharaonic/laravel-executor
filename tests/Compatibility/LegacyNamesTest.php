@@ -72,7 +72,7 @@ it('keeps the 12.0 case names as constants of the upper-case cases', function ()
         ->and(ExecutorType::Always->value)->toBe(1);
 });
 
-it('still runs an 12.0 executor that uses the old case names', function () {
+it('still runs a 12.0 executor that uses the old case names', function () {
     File::ensureDirectoryExists(base_path('executors'));
     File::put(base_path('executors/legacy_case.php'), <<<'PHP'
 <?php
