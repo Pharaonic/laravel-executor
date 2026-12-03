@@ -32,7 +32,6 @@ it('has the smart enum helpers', function () {
 });
 
 it('has no PascalCase case names', function () {
-    expect(defined(ExecutorType::class.'::Always'))->toBeFalse()
-        ->and(defined(ExecutorType::class.'::Once'))->toBeFalse()
+    expect(array_map(fn (ExecutorType $type) => $type->name, ExecutorType::cases()))->toBe(['ALWAYS', 'ONCE'])
         ->and(ExecutorType::tryFromName('Always'))->toBeNull();
 });
