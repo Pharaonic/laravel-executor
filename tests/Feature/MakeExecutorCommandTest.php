@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
-use Pharaonic\Laravel\Executor\Classes\Executor;
+use Pharaonic\Laravel\Executor\Executor;
 
 it('creates an executor in the executors directory', function () {
     $this->artisan('make:executor', ['name' => 'ClearCache'])->assertExitCode(0);
@@ -27,4 +27,13 @@ it('declares the canonical type in the stub', function () {
 
     expect(File::get(File::files(base_path('executors'))[0]->getRealPath()))
         ->toContain('public $type = ExecutorType::ALWAYS;');
+});
+
+it('creates an executor with strict types on the new base class', function () {
+    $this->artisan('make:executor', ['name' => 'ClearCache']);
+
+    expect(File::get(File::files(base_path('executors'))[0]->getRealPath()))
+        ->toStartWith("<?php\n\ndeclare(strict_types=1);\n")
+        ->toContain('use Pharaonic\Laravel\Executor\Executor;')
+        ->not->toContain('Classes\\');
 });
