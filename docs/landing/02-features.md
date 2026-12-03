@@ -23,4 +23,13 @@ items:
   - icon: eye
     title: Status at a Glance
     text: '`execute:status` shows every executor with its type, tags, servers, batch and whether it ran.'
+  - icon: lock
+    title: Cross-Server Lock
+    text: Servers that deploy at the same time take turns through a lock in the executors table, with no cache setup.
+  - icon: bell
+    title: Events
+    text: Listen to `ExecutorExecuted`, `ExecutorRolledBack` and `ExecutorsReset`, dispatched after each commit.
+  - icon: bot
+    title: AI Ready
+    text: Laravel Boost guidelines teach your coding agent to write, run and roll back executors.
 ---

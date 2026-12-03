@@ -12,7 +12,7 @@
 
 ### Executor
 
-`Pharaonic\Laravel\Executor\Classes\Executor`, the class every executor extends.
+`Pharaonic\Laravel\Executor\Executor`, the class every executor extends.
 
 | Member | Description |
 | --- | --- |
@@ -42,9 +42,18 @@
 | `is()` / `isNot()` / `in()` / `notIn()` / `eq()` | Compare with a case, name or value | `bool` |
 | `from()` / `tryFrom()` / `cases()` | PHP's native enum methods | |
 
-### Facade
+### Manager
 
-`Pharaonic\Laravel\Executor\Facades\Executor`
+`Pharaonic\Laravel\Executor\ExecutorManager`, one singleton behind the facade `Pharaonic\Laravel\Executor\Facades\Executor`, the `executor()` helper and dependency injection:
+
+```php
+use Pharaonic\Laravel\Executor\ExecutorManager;
+use Pharaonic\Laravel\Executor\Facades\Executor;
+
+Executor::getPool();
+executor()->getPool();
+app(ExecutorManager::class)->getPool(); // the same instance
+```
 
 | Method | Description | Returns |
 | --- | --- | --- |
@@ -55,10 +64,20 @@
 | `getServer()` | The server's `EXECUTOR_SERVER` name | `?string` |
 | `isServer(string $server)` | Whether a name or IP address is this server | `bool` |
 | `info()` | Every executor's name, path, type, tags, servers, batch and status, keyed by name | `array` |
+| `getModel()` | The record model from `pharaonic.executor.model`; throws `InvalidArgumentException` when it isn't the package model or a subclass | `class-string<Models\Executor>` |
+| `withoutEvents(callable $callback)` | Runs the callback without dispatching the package [events](#events), and returns its result | `mixed` |
+
+### Events
+
+| Class | Properties |
+| --- | --- |
+| `Pharaonic\Laravel\Executor\Events\ExecutorExecuted` | `string $name`, `Models\Executor $record` |
+| `Pharaonic\Laravel\Executor\Events\ExecutorRolledBack` | `string $name`, `Models\Executor $record` |
+| `Pharaonic\Laravel\Executor\Events\ExecutorsReset` | `int $deleted` |
 
 ### ExecutorPool
 
-`Pharaonic\Laravel\Executor\Classes\ExecutorPool`, returned by `Executor::getPool()`.
+`Pharaonic\Laravel\Executor\ExecutorPool`, returned by `Executor::getPool()`.
 
 | Method | Description | Returns |
 | --- | --- | --- |
@@ -87,10 +106,23 @@
 | `isExecutable()` | Whether its type is `ALWAYS` or it has never run | `bool` |
 | `execute()` | Counts a run and stores its time | `void` |
 
+### Deprecated Names
+
+| Deprecated | Use |
+| --- | --- |
+| `Pharaonic\Laravel\Executor\Classes\Executor` | `Pharaonic\Laravel\Executor\Executor` |
+| `Pharaonic\Laravel\Executor\Classes\ExecutorManager` | `Pharaonic\Laravel\Executor\ExecutorManager` |
+| `Pharaonic\Laravel\Executor\Classes\ExecutorPool` | `Pharaonic\Laravel\Executor\ExecutorPool` |
+| `Pharaonic\Laravel\Executor\Console\Concerns\RunsWithLock` | `Pharaonic\Laravel\Executor\Concerns\CanRunWithLock` |
+| Container key `pharaonic.executor.manager` | `Pharaonic\Laravel\Executor\ExecutorManager` |
+| `ExecutorType::Always`, `ExecutorType::Once` (12.0.x names, constants of the cases) | `ExecutorType::ALWAYS`, `ExecutorType::ONCE` |
+| `execute:make`, `make:execute` | `make:executor` |
+| `config`, `migrations` publish tags | `executor-config`, `executor-migrations` |
+
 ### Publish Tags
 
 | Tag | Publishes |
 | --- | --- |
 | `executor-config`, `pharaonic-config` | `config/pharaonic/executor.php` |
-| `executor-migrations`, `pharaonic-migrations` | The migration, into `database/migrations` |
+| `executor-migrations`, `pharaonic-migrations` | The migrations, into `database/migrations` |
 | `laravel-executor`, `pharaonic` | Both |
