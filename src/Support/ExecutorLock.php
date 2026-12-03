@@ -1,10 +1,14 @@
 <?php
 
-namespace Pharaonic\Laravel\Executor\Classes;
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Executor\Support;
 
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * A lock kept as a reserved row of the executors table, shared by every
@@ -43,9 +47,17 @@ class ExecutorLock
      * Wait for the lock, up to the lock seconds.
      *
      * @return bool Whether the lock was taken.
+     *
+     * @throws RuntimeException When the table has no `server` column yet.
      */
     public function block(): bool
     {
+        // SQLite reads "server" as a string when the column is missing, so
+        // the lock row would never match and the wait would run to the end.
+        if (! $this->connection()->getSchemaBuilder()->hasColumn($this->table(), 'server')) {
+            throw new RuntimeException('The executors table has no server column; run php artisan migrate.');
+        }
+
         $started = microtime(true);
 
         while (! $this->acquire()) {
@@ -85,25 +97,30 @@ class ExecutorLock
         $this->row()->where('executed', $this->owner)->delete();
     }
 
-    /**
-     * @return \Illuminate\Database\Query\Builder
-     */
-    protected function row()
+    protected function row(): Builder
     {
         return $this->query()->where('name', self::NAME)->where('server', self::SERVER);
     }
 
-    /**
-     * @return \Illuminate\Database\Query\Builder
-     */
-    protected function query()
+    protected function query(): Builder
+    {
+        return $this->connection()->table($this->table());
+    }
+
+    protected function connection(): Connection
     {
         $connection = config('pharaonic.executor.connection', config('database.default'));
-        $table = config('pharaonic.executor.table', 'executors');
 
         /** @var Connection $db */
         $db = DB::connection(is_string($connection) ? $connection : null);
 
-        return $db->table(is_string($table) ? $table : 'executors');
+        return $db;
+    }
+
+    protected function table(): string
+    {
+        $table = config('pharaonic.executor.table', 'executors');
+
+        return is_string($table) ? $table : 'executors';
     }
 }
