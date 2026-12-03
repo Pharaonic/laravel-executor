@@ -1,6 +1,8 @@
 <?php
 
-use Pharaonic\Laravel\Executor\Classes\Executor;
+declare(strict_types=1);
+
+use Pharaonic\Laravel\Executor\Executor;
 use Pharaonic\Laravel\Executor\Enums\ExecutorType;
 
 return new class () extends Executor {

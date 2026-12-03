@@ -6,6 +6,8 @@
 php artisan execute:rollback
 ```
 
+Like `execute:fresh`, it asks no confirmation, in production too.
+
 Roll back several batches with `--steps`:
 
 ```bash title="Terminal" no-line-numbers

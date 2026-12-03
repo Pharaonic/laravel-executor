@@ -1,7 +1,6 @@
 - Getting Started
   - [Overview](#overview)
   - [Installation](#installation)
-  - [Upgrading](#upgrading)
   - [Configuration](#configuration)
 - Usage
   - [Basic Usage](#basic-usage)
@@ -10,6 +9,9 @@
   - [Rolling Back](#rolling-back)
   - [Status](#status)
   - [Executor Paths](#executor-paths)
+  - [Events](#events)
+- Advanced
+  - [AI Ready](#ai-ready)
 - API Reference
   - [Reference](#api-reference)
 - Examples
@@ -17,3 +19,5 @@
   - [Troubleshooting](#troubleshooting)
 - Community
   - [Contributors](#contributors)
+- Upgrades
+  - [Upgrade Guide](#upgrade-guide)
