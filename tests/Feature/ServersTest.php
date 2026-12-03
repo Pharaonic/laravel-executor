@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Pharaonic\Laravel\Executor\Classes\ExecutorManager;
+use Pharaonic\Laravel\Executor\ExecutorManager;
 use Pharaonic\Laravel\Executor\Facades\Executor as ExecutorFacade;
 use Pharaonic\Laravel\Executor\Models\Executor;
 use Pharaonic\Laravel\Executor\Tests\Fixtures\Recorder;
@@ -182,7 +182,7 @@ it('runs a once executor whose servers were emptied once more, for the servers t
     $this->artisan('execute');
 
     expect(Recorder::$calls)->toBe(['up:web'])
-        ->and(Executor::query()->orderBy('server')->pluck('server')->all())->toBe([null, '10.0.0.1']);
+        ->and(Executor::query()->pluck('server')->all())->toEqualCanonicalizing([null, '10.0.0.1']);
 });
 
 it('runs an executor on the server with a listed name', function () {
