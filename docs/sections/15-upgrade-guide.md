@@ -11,7 +11,7 @@ composer update pharaonic/laravel-executor
 php artisan migrate
 ```
 
-No schema change is needed on an 12.x table; `migrate` only matters for an application that still has a 1.x table (see below).
+No schema change is needed on a 12.x table; `migrate` only matters for an application that still has a 1.x table (see below).
 
 - **New class names.** The executor base class, the manager and the pool moved out of `Classes`: use `Pharaonic\Laravel\Executor\Executor`, `ExecutorManager` and `ExecutorPool`. The `Classes\...` names still work as deprecated aliases, so existing executor files keep running. New files from `make:executor` use the new name and declare `strict_types`.
 - **Events.** `execute`, `execute:rollback` and `execute:fresh` now dispatch [events](#events) after their changes are committed. Nothing listens to them unless you add listeners; turn them off with `EXECUTOR_EVENTS=false`.
