@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here.
 
+## 13.3.0 - Unreleased
+
+### Added
+
+- Supports PHP 8.6.
+
+### Compatibility
+
+- No breaking change. The names deprecated in 13.2.0 keep working on every 13.x release; `MAINTAINING.md` now says they are removed in the next major line (14.x), since 13.x itself supports PHP 8.6.
+- Requires `pharaonic/php-dot-array` and `pharaonic/php-smart-enum` `~8.6.0` on PHP 8.6, next to the existing `~8.N.p` per PHP minor.
+- Development: PHP 8.6 runs Pest 5 (from 5.3.4) with PHPUnit 13 (from 13.4.5), because Pest 4 cannot install there; PHP 8.3 to 8.5 keep Pest 4 with PHPUnit 12. Pint starts at 1.30.6, the first release without PHP 8.6 deprecations. CI reads its PHP matrix from `require.php`, so it now tests 8.6.
+
 ## 13.2.0 - 2026-12-03
 
 ### Added
