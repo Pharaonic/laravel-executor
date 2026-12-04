@@ -27,7 +27,7 @@ Configuration keys (`pharaonic.executor.*`), publish tags, and registered Blade,
 - Deprecated aliases (`class_alias` files at the old paths): `Classes\Executor`, `Classes\ExecutorManager`, `Classes\ExecutorPool` (names up to 13.1.0) and the trait `Console\Concerns\RunsWithLock` (now `Concerns\CanRunWithLock`). `Support\ExecutorItem` and `Support\ExecutorLock` are `@internal`; their old `Classes\` names were not kept.
 - Events `ExecutorExecuted`, `ExecutorRolledBack`, and `ExecutorsReset` are dispatched after the outermost commit of the change (`Services\AfterCommit`), never for a rolled-back change, and are on by default. `pharaonic.executor.events` and `Executor::withoutEvents()` turn them off; the scope is read when the change is made.
 - `ExecutorType` is a backed enum (`ALWAYS = 1`, `ONCE = 2`, stored as the value). The 1.x–12.x cases `Always` and `Once` were removed in 10.0.0 and are not kept on this line; 11.x and 12.x keep them as deprecated constants since 11.3.0 and 12.3.0. `label()` returns `Always` and `Once`, which `execute:status` shows.
-- The deprecated names stay on every existing line and are removed only in the first line that supports PHP 8.6.
+- The deprecated names stay on every existing line and are removed only in the next major line (14.x).
 
 ## Package-specific constraints
 
